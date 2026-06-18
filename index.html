@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LATAM Renewals — Jun 18, 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --blue: #0070d2;
+      --dark-blue: #16325c;
+      --light-blue: #e8f4fd;
+      --orange: #e8830a;
+      --red: #c23934;
+      --green: #2e844a;
+      --gray: #f3f3f3;
+      --text: #181818;
+      --muted: #5c5c5c;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #16325c 0%, #0176d3 100%);
+      color: white;
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    .header-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+    header .meta { font-size: 14px; opacity: 0.75; }
+    .header-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .header-stat .val { font-size: 26px; font-weight: 700; }
+    .header-stat .lbl { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Nav ── */
+    nav {
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 0 8px;
+    }
+    nav a {
+      padding: 14px 16px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav a:hover { color: var(--blue); border-bottom-color: var(--blue); }
+
+    /* ── Layout ── */
+    main { max-width: 980px; margin: 0 auto; padding: 36px 16px; }
+    section { margin-bottom: 52px; scroll-margin-top: 56px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .section-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .section-header h2 { font-size: 20px; font-weight: 700; color: var(--dark-blue); }
+
+    /* ── KPI Cards ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card {
+      background: white; border-radius: 12px; padding: 20px 16px;
+      text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-top: 4px solid var(--blue);
+    }
+    .kpi-card.warn  { border-top-color: var(--orange); }
+    .kpi-card.bad   { border-top-color: var(--red); }
+    .kpi-card.good  { border-top-color: var(--green); }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--dark-blue); line-height: 1; margin-bottom: 6px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-sub   { font-size: 11px; color: #9a9a9a; margin-top: 4px; }
+
+    /* ── White card ── */
+    .card {
+      background: white; border-radius: 12px; padding: 22px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--dark-blue); margin-bottom: 14px; }
+
+    /* ── People grid ── */
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .person-card {
+      background: white; border-radius: 12px; padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--light-blue); display: flex; align-items: center;
+      justify-content: center; font-weight: 700; color: var(--blue);
+      font-size: 14px; flex-shrink: 0;
+    }
+    .avatar.gray { background: #efefef; color: #8a8a8a; }
+    .person-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .person-note { font-size: 13px; color: var(--muted); }
+
+    /* ── Ops win card ── */
+    .win-card {
+      background: white; border-radius: 12px; padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-left: 4px solid var(--green); margin-bottom: 12px;
+    }
+    .win-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+    .win-body  { font-size: 13px; color: var(--muted); }
+
+    /* ── Callout ── */
+    .callout {
+      background: #eef4ff; border-radius: 12px; padding: 18px 22px;
+      margin-bottom: 16px; border-left: 4px solid var(--blue);
+    }
+    .callout-title { font-weight: 700; color: var(--dark-blue); margin-bottom: 6px; font-size: 14px; }
+    .callout-body  { font-size: 13px; color: #2c3e50; }
+    .callout.warn  { background: #fff8ee; border-left-color: var(--orange); }
+
+    /* ── Flow diagram ── */
+    .flow-wrap { display: flex; justify-content: center; }
+    .flow {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      padding: 8px 0;
+    }
+    .flow-node {
+      background: #eef4ff; border: 2px solid #a8c5f0;
+      border-radius: 8px; padding: 9px 18px; font-size: 13px;
+      font-weight: 500; text-align: center; color: var(--dark-blue);
+      min-width: 180px; max-width: 220px;
+    }
+    .flow-node.diamond { background: #fff5e6; border-color: #f0a830; }
+    .flow-node.end     { background: #eef7ee; border-color: #77ba7e; }
+    .flow-node.alert   { background: #fdf0f0; border-color: #e8908c; }
+    .arrow { font-size: 18px; color: #aaa; line-height: 1.4; text-align: center; }
+    .branch-label { font-size: 11px; font-weight: 700; color: #999; }
+    .flow-branches { display: flex; gap: 28px; align-items: flex-start; justify-content: center; }
+    .flow-branch { display: flex; flex-direction: column; align-items: center; }
+
+    /* ── Charts row ── */
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-wrap { background: white; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+    .chart-wrap .card-title { margin-bottom: 10px; }
+
+    /* ── Table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #f6f8fb; padding: 10px 14px; text-align: left; font-weight: 600; color: var(--dark-blue); }
+    td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; font-size: 11px; padding: 2px 8px;
+      border-radius: 10px; font-weight: 600;
+    }
+    .badge-warn { background: #fff3e0; color: #9a4a00; }
+    .badge-bad  { background: #fdecea; color: #921f1c; }
+    .badge-good { background: #e8f5e9; color: #1a5e20; }
+
+    /* ── Risk cards ── */
+    .risk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .risk-card {
+      background: white; border-radius: 12px; padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid;
+    }
+    .risk-card.high   { border-left-color: var(--red); }
+    .risk-card.mid    { border-left-color: var(--orange); }
+    .risk-card.action { border-left-color: var(--green); }
+    .risk-title { font-weight: 700; font-size: 13px; margin-bottom: 7px; }
+    .risk-body  { font-size: 13px; color: var(--muted); }
+
+    /* ── Next steps ── */
+    .step-item {
+      background: white; border-radius: 10px; padding: 15px 18px;
+      margin-bottom: 9px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .checkbox {
+      width: 18px; height: 18px; border: 2px solid #ccc;
+      border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+    }
+    .owner {
+      display: inline-block; background: var(--light-blue);
+      color: var(--blue); font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 10px; margin-bottom: 4px;
+    }
+    .step-text { font-size: 13px; }
+
+    /* ── Alert banner ── */
+    .alert-banner {
+      background: #fdecea; border-radius: 10px; padding: 14px 18px;
+      border: 1px solid #f5c6cb; font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    footer {
+      text-align: center; padding: 28px; color: #aaa;
+      font-size: 12px; border-top: 1px solid #e0e0e0;
+      background: white; margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Internal · Confidential</div>
+  <h1>LATAM Renewals Team Call</h1>
+  <div class="meta">Thursday, June 18, 2026</div>
+  <div class="header-stats">
+    <div class="header-stat"><div class="val">$23M</div><div class="lbl">Q2 Commit</div></div>
+    <div class="header-stat"><div class="val">$50M+</div><div class="lbl">WhatsApp AOV at Risk</div></div>
+    <div class="header-stat"><div class="val">26 mo</div><div class="lbl">CTL Average</div></div>
+    <div class="header-stat"><div class="val">79%</div><div class="lbl">Renewal Rate</div></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#team">Team</a>
+  <a href="#ops">Ops Wins</a>
+  <a href="#quoting">Quoting</a>
+  <a href="#forecast">Forecast</a>
+  <a href="#whatsapp">WhatsApp Risk</a>
+  <a href="#next">Next Steps</a>
+</nav>
+
+<main>
+
+  <!-- ══ TEAM ══ -->
+  <section id="team">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eef4ff">👥</div>
+      <h2>Team Updates &amp; Shoutouts</h2>
+    </div>
+    <div class="people-grid">
+      <div class="person-card">
+        <div class="avatar">V</div>
+        <div>
+          <div class="person-name">Victor <span class="badge badge-good">Shoutout</span></div>
+          <div class="person-note">Navigated a highly complex territory transition — billing changes, early renewals, broken contracts, Marketing Cloud reconfigs, and Plus migrations.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="avatar" style="background:#fdecea;color:#c23934">S</div>
+        <div>
+          <div class="person-name">Stephanie</div>
+          <div class="person-note">Second car accident (same hand). Thiago and Angelica covered — thank you both.</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="avatar" style="background:#fef9e7;color:#b7950b">M</div>
+        <div>
+          <div class="person-name">Mariana 🎂</div>
+          <div class="person-note">Back from her trip. Celebrating her birthday and her husband's 50th!</div>
+        </div>
+      </div>
+      <div class="person-card">
+        <div class="avatar gray">—</div>
+        <div>
+          <div class="person-name">Out this week</div>
+          <div class="person-note">Val · Scarlett · Carla · Stefano · Thal</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ OPS ══ -->
+  <section id="ops">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eef7ee">⚙️</div>
+      <h2>Operational Wins in Progress</h2>
+    </div>
+    <div class="win-card">
+      <div class="win-title">Serasa Error (Brazil) — Near Resolution</div>
+      <div class="win-body">A years-long billing error in Brazil is reportedly close to resolution after the team reached the right contact. This has been a persistent source of friction for Brazilian accounts.</div>
+    </div>
+    <div class="win-card">
+      <div class="win-title">Coding Update Coming</div>
+      <div class="win-body">An upcoming coding update is expected to reduce recurring day-to-day friction. Details pending — watch for the announcement.</div>
+    </div>
+  </section>
+
+  <!-- ══ QUOTING ══ -->
+  <section id="quoting">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fff5e6">📋</div>
+      <h2>Multiyear Quoting Strategy</h2>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">Direction: Lead every quote with 36-month terms</div>
+      <div class="callout-body">Step down to shorter terms only when the customer explicitly pushes back. SMBs in LATAM haven't seen ROI in 12 months — longer terms protect retention and align incentives.</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card good">
+        <div class="kpi-value">26 mo</div>
+        <div class="kpi-label">CTL Average</div>
+        <div class="kpi-sub">Strong vs. enterprise peers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">36 mo</div>
+        <div class="kpi-label">Lead Offer</div>
+        <div class="kpi-sub">Step down on pushback only</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-value">12 mo</div>
+        <div class="kpi-label">SMS/WhatsApp Max</div>
+        <div class="kpi-sub">No multi-year pricing available</div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">Obstacle: No competitive multi-year pricing for usage-based SKUs</div>
+      <div class="callout-body">SMS and WhatsApp in Brazil/Enterprise have no multi-year pricing option. Workaround: multi-year SILA + standalone 12-month SMS/WhatsApp contract — but this hurts CTL metrics.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sub-12-Month Quote Workflow &mdash; New Slack Bot Skill</div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="flow-node">Rep prepares renewal quote</div>
+          <div class="arrow">↓</div>
+          <div class="flow-node diamond">Term under 12 months?</div>
+          <div class="flow-branches" style="margin-top:0;">
+            <div class="flow-branch">
+              <div class="arrow">↓</div>
+              <div class="branch-label" style="color:var(--green)">NO</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node end">Submit normally</div>
+            </div>
+            <div class="flow-branch">
+              <div class="arrow">↓</div>
+              <div class="branch-label" style="color:var(--red)">YES</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node alert">Trigger Slack bot skill</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node">Input: opp name + reason</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node">Skill drafts justification</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node">Auto-notifies Mariana, Felipe &amp; AVP</div>
+              <div class="arrow">↓</div>
+              <div class="flow-node end">Review &amp; submit</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#9a9a9a;text-align:center;margin-top:16px;">
+        Intended as temporary while trust builds. Also reviewed by Rodrigo via Claude-based quote review skill.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ FORECAST ══ -->
+  <section id="forecast">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f3e5f5">📊</div>
+      <h2>Forecast Snapshot: Q2 &amp; Q3</h2>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card warn">
+        <div class="kpi-value">$23M</div>
+        <div class="kpi-label">Q2 Commit</div>
+        <div class="kpi-sub">vs $35M plan (66%)</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-value">$90M</div>
+        <div class="kpi-label">ATR</div>
+        <div class="kpi-sub">↓15% YoY</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-value">79%</div>
+        <div class="kpi-label">Renewal Rate</div>
+        <div class="kpi-sub">Velocity: 44%</div>
+      </div>
+      <div class="kpi-card bad">
+        <div class="kpi-value">$160M</div>
+        <div class="kpi-label">Q4 Required</div>
+        <div class="kpi-sub">To close FY gap</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-wrap">
+        <div class="card-title">Q2 &amp; Q3 Attrition Forecast ($M)</div>
+        <canvas id="forecastChart" height="220"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="card-title">Annual Plan Gap ($M)</div>
+        <canvas id="gapChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Detailed Breakdown</div>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Q2</th><th>Q3</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Fin Plan</td><td>$35M</td><td>~$30M</td></tr>
+          <tr><td>Commit / Calling</td><td><span class="badge badge-warn">$23M</span></td><td><span class="badge badge-warn">$25.3M</span></td></tr>
+          <tr><td>On-Cycle</td><td>$16M</td><td>~$31M</td></tr>
+          <tr><td>Off-Cycle</td><td>$5.3M</td><td>~$9M</td></tr>
+          <tr><td>Best Case</td><td>$22M</td><td>—</td></tr>
+          <tr><td>Swing</td><td>$6.5M</td><td>$19M total</td></tr>
+          <tr><td>Largest Swing Deal</td><td>—</td><td>Pix Pay (~$50M at risk)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert-banner">
+      <strong>H1 Projection:</strong> ~$70–80M net new AOV against a $299M annual plan. Q4 alone would need ~$160M — more than H1 and Q3 combined. Bad desk opportunities included in territory attrition regardless of opportunity owner.
+    </div>
+  </section>
+
+  <!-- ══ WHATSAPP ══ -->
+  <section id="whatsapp">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fdecea">⚠️</div>
+      <h2>WhatsApp Pricing Risk</h2>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card bad">
+        <div class="kpi-value">$50M+</div>
+        <div class="kpi-label">LATAM AOV Exposed</div>
+        <div class="kpi-sub">WhatsApp at risk</div>
+      </div>
+      <div class="kpi-card bad">
+        <div class="kpi-value">~25%</div>
+        <div class="kpi-label">Price Increase</div>
+        <div class="kpi-sub">Above Meta's own price</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-value">20</div>
+        <div class="kpi-label">Program-Tagged Opps</div>
+        <div class="kpi-sub">~$4M forecast attrition</div>
+      </div>
+      <div class="kpi-card good">
+        <div class="kpi-value">~20%</div>
+        <div class="kpi-label">Q3 Gap Coverage</div>
+        <div class="kpi-sub">If all 20 close at zero</div>
+      </div>
+    </div>
+
+    <div class="risk-grid">
+      <div class="risk-card high">
+        <div class="risk-title">Root Cause</div>
+        <div class="risk-body">Meta ended its rebate partnership. Salesforce WhatsApp pricing now exceeds Meta's direct price. No change expected for rest of FY26 or beyond.</div>
+      </div>
+      <div class="risk-card high">
+        <div class="risk-title">LATAM Exposure</div>
+        <div class="risk-body">Disproportionately affected due to SMS/WhatsApp-heavy customer mix. Customers bought single channels, not the platform — discounts on platform to sell channel only.</div>
+      </div>
+      <div class="risk-card action">
+        <div class="risk-title">Response: Program Play</div>
+        <div class="risk-body">Hana (Programs) building a local/global rescue program. Offline session tomorrow — Felipe + Hana + Tamaris to scope and document save best practices for replication.</div>
+      </div>
+      <div class="risk-card action">
+        <div class="risk-title">Response: Early Adoption</div>
+        <div class="risk-body">Charlie's team focusing on early adoption &amp; implementation so customers see ROI before renewal — shift the conversation from channel pricing to platform value.</div>
+      </div>
+      <div class="risk-card mid">
+        <div class="risk-title">CRPO Top-10 Gap</div>
+        <div class="risk-body">No LATAM RMs on CRPO top-10 list — flagged as surprising by Hana. Soreen advocating for regional representation, not just the global leaderboard.</div>
+      </div>
+      <div class="risk-card action">
+        <div class="risk-title">Field Champions</div>
+        <div class="risk-body">Thais and Susan volunteering as voice-of-field liaisons to Hana. Will translate field realities into program design and help scale across the team.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ NEXT STEPS ══ -->
+  <section id="next">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eef7ee">✅</div>
+      <h2>Next Steps</h2>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Felipe</span></div><div class="step-text">Share Slack bot skill for sub-12-month quote justification with the full team.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Felipe</span></div><div class="step-text">Share 30-day extension Slack bot skill with the team.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Felipe</span></div><div class="step-text">Share Canvas walkthrough on swing discipline and manager forecast judgment.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Felipe + Hana</span></div><div class="step-text">Offline session tomorrow to scope WhatsApp pricing risk program. Loop in Tamaris and relevant stakeholders.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Team</span></div><div class="step-text">Retry Basecamp comp case submissions this week. Flag any errors to Mariana or Felipe.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="checkbox"></div>
+      <div><div><span class="owner">Team</span></div><div class="step-text">Raise any comp/spiff discrepancies to Mariana or Felipe for escalation to Ryan.</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Generated from meeting notes &nbsp;·&nbsp; LATAM Renewals Team &nbsp;·&nbsp; Jun 18, 2026
+</footer>
+
+<script>
+  // Q2/Q3 Forecast Chart
+  new Chart(document.getElementById('forecastChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Q2 Plan', 'Q2 Commit', 'Q2 Best', 'Q3 Plan', 'Q3 Calling'],
+      datasets: [{
+        data: [35, 23, 22, 30, 25.3],
+        backgroundColor: ['#0070d2','#e8830a','#2e844a','#0070d2','#e8830a'],
+        borderRadius: 6, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `$${c.raw}M` } }
+      },
+      scales: {
+        y: {
+          beginAtZero: true, max: 40,
+          ticks: { callback: v => `$${v}M`, font: { size: 11 } },
+          grid: { color: '#f0f0f0' }
+        },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Annual Gap Chart
+  new Chart(document.getElementById('gapChart'), {
+    type: 'bar',
+    data: {
+      labels: ['H1 Projected', 'Q3 Calling', 'Q4 Required', 'FY Plan'],
+      datasets: [{
+        data: [75, 25.3, 160, 299],
+        backgroundColor: ['#2e844a','#e8830a','#c23934','#0070d2'],
+        borderRadius: 6, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `$${c.raw}M` } }
+      },
+      scales: {
+        y: {
+          beginAtZero: true, max: 320,
+          ticks: { callback: v => `$${v}M`, font: { size: 11 } },
+          grid: { color: '#f0f0f0' }
+        },
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
